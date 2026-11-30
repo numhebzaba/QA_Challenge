@@ -69,8 +69,7 @@ def test_tc04_complete_and_reopen_todo(
     capture_step: Callable[[str], None],
     todo: TodoPage,
 ) -> None:
-    todo.add("Organize desk")
-    todo.add("Print boarding pass")
+    todo.add_many("Organize desk", "Print boarding pass")
     target = todo.checkbox("Organize desk")
     other = todo.checkbox("Print boarding pass")
 
@@ -90,8 +89,7 @@ def test_tc05_delete_only_target(
     capture_step: Callable[[str], None],
     todo: TodoPage,
 ) -> None:
-    todo.add("Organize desk")
-    todo.add("Print boarding pass")
+    todo.add_many("Organize desk", "Print boarding pass")
     capture_step("Two items before deletion")
 
     todo.delete("Organize desk")
@@ -115,8 +113,7 @@ def test_tc06_filter_by_status(
     todo: TodoPage, initial_filter: str, filter_name: str, route: str,
     visible_titles: list[str],
 ) -> None:
-    todo.add("Organize desk")
-    todo.add("Print boarding pass")
+    todo.add_many("Organize desk", "Print boarding pass")
     todo.checkbox("Organize desk").check()
     expect(todo.titles).to_have_text(["Organize desk", "Print boarding pass"])
     capture_step("Unfiltered list before changing filters")
@@ -139,32 +136,27 @@ def test_tc07_toggle_all_both_directions(
     capture_step: Callable[[str], None],
     todo: TodoPage,
 ) -> None:
-    todo.add("Organize desk")
-    todo.add("Print boarding pass")
+    todo.add_many("Organize desk", "Print boarding pass")
     first = todo.checkbox("Organize desk")
     second = todo.checkbox("Print boarding pass")
     first.check()
 
-    todo.toggle_all.click()
-    expect(first).to_be_checked()
-    expect(second).to_be_checked()
-    expect(todo.counter).to_have_text("0 items left")
-    capture_step("All items completed")
-
-    todo.toggle_all.click()
-    expect(first).not_to_be_checked()
-    expect(second).not_to_be_checked()
-    expect(todo.counter).to_have_text("2 items left")
-    capture_step("All items reopened")
+    for checked, counter, label in (
+        (True, "0 items left", "All items completed"),
+        (False, "2 items left", "All items reopened"),
+    ):
+        todo.toggle_all.click()
+        expect(first).to_be_checked(checked=checked)
+        expect(second).to_be_checked(checked=checked)
+        expect(todo.counter).to_have_text(counter)
+        capture_step(label)
 
 
 def test_tc08_clear_completed_keeps_active_todo(
     capture_step: Callable[[str], None],
     todo: TodoPage,
 ) -> None:
-    todo.add("Organize desk")
-    todo.add("Print boarding pass")
-    todo.add("Pack a lunch")
+    todo.add_many("Organize desk", "Print boarding pass", "Pack a lunch")
     todo.checkbox("Organize desk").check()
     todo.checkbox("Pack a lunch").check()
     capture_step("Before clearing completed items")
@@ -182,8 +174,7 @@ def test_tc09_persist_titles_and_status_after_reload(
     capture_step: Callable[[str], None],
     todo: TodoPage,
 ) -> None:
-    todo.add("Organize desk")
-    todo.add("Pack a lunch")
+    todo.add_many("Organize desk", "Pack a lunch")
     todo.checkbox("Organize desk").check()
     expect(todo.counter).to_have_text("1 item left")
     capture_step("State before reload")

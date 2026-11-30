@@ -20,6 +20,10 @@ class TodoPage:
         self.new_todo.fill(title)
         self.new_todo.press("Enter")
 
+    def add_many(self, *titles: str) -> None:
+        for title in titles:
+            self.add(title)
+
     def row(self, title: str) -> Locator:
         return self.items.filter(has=self.page.get_by_text(title, exact=True))
 
